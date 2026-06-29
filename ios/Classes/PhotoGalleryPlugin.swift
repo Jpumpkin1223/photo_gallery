@@ -468,7 +468,11 @@ public class PhotoGalleryPlugin: NSObject, FlutterPlugin {
     let mimeType = self.extractMimeTypeFromAsset(asset: asset)
     let resource = self.extractResourceFromAsset(asset: asset)
     let size = self.extractSizeFromResource(resource: resource)
-    let orientation = self.toOrientationValue(orientation: asset.value(forKey: "orientation") as? UIImage.Orientation)
+    // ponytail: -[PHAsset orientation] is private API. On iOS 26 its getter is a throwing stub
+    // (_PFThrowMethodNotImplemented), so KVC value(forKey:"orientation") raises NSInvalidArgumentException
+    // and respondsToSelector can't guard it (the method exists, it just throws). Field is unused
+    // downstream; real EXIF orientation comes from requestImageDataAndOrientation. So skip the read.
+    let orientation = 0
     return [
       "id": asset.localIdentifier,
       "filename": filename,
